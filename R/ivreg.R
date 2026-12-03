@@ -207,6 +207,10 @@ predict.ivreg <- function(object, newdata, na.action = na.pass, ...)
     offset <- model.offset(mf)
     if(!is.null(off <- object$call$offset)) {
       off <- eval(off, newdata, environment(object$terms$full))
+      ## off is evaluated on all of newdata: drop the rows na.action removed
+      ## from mf, or yhat + off recycles
+      omit <- attr(mf, "na.action")
+      if(!is.null(omit)) off <- off[-omit]
       offset <- if(is.null(offset)) off else offset + off
     }
     if(!is.null(offset)) yhat <- yhat + offset

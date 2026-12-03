@@ -19,3 +19,12 @@ for(m in list(m1, m2)) stopifnot(
   all.equal(summary(m, diagnostics = TRUE)$diagnostics,
             summary(m0, diagnostics = TRUE)$diagnostics)
 )
+## predict() with na.action = na.omit: the offset must lose the same rows as
+## the regressors, for the offset argument and for offset() terms alike
+nd <- d[1:6, ]
+nd$x[2] <- NA
+keep <- -2
+for(m in list(m1, m2)) stopifnot(
+  all.equal(predict(m, newdata = nd, na.action = na.omit),
+            fitted(m)[1:6][keep], check.attributes = FALSE)
+)
