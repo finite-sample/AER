@@ -28,3 +28,12 @@ stopifnot(
 m1 <- ivreg(lpacks ~ lrprice + lrincome | lrincome + tdiff, data = transform(cig, one = 1), weights = one)
 m0 <- ivreg(lpacks ~ lrprice + lrincome | lrincome + tdiff, data = cig)
 stopifnot(all.equal(hatvalues(m1), hatvalues(m0)))
+## an instrument that varies only among zero-weight rows: sqrt(w) * Z is
+## rank-deficient but the fit is identified; zero-weight rows have no leverage
+## and the rest match weighted lm() on the positive-weight rows
+d <- data.frame(y = c(2.1, 3.9, 6.2, 7.8, 10.1), x = 1:5, z = c(0, 0, 0, 0, 1))
+w0 <- c(1, 1, 1, 1, 0)
+h <- hatvalues(ivreg(y ~ x | x + z, data = d, weights = w0))
+stopifnot(
+  all.equal(unname(h), c(unname(hatvalues(lm(y ~ x, data = d[1:4, ]))), 0))
+)
